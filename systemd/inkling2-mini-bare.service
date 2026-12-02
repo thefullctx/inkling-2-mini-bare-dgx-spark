@@ -1,0 +1,16 @@
+[Unit]
+Description=Inkling-2-Mini on BARE (DGX Spark / GB10)
+After=network-online.target
+
+[Service]
+Type=simple
+Environment="BARE_BIN=%h/.local/bin/bare"
+Environment="BARE_SSD_CACHE_DIR=%h/.cache/bare/inkling-ssd"
+ExecStartPre=/usr/bin/mkdir -p %h/.cache/bare/inkling-ssd
+ExecStart=/bin/sh -c 'exec "$BARE_BIN" serve thinkingmachines/Inkling-2-Mini --drafter dflash2 --fp8-dense --ssd-cache-dir "$BARE_SSD_CACHE_DIR" --host 0.0.0.0 --port 8080'
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target
