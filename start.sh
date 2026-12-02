@@ -45,6 +45,10 @@ if [[ -n "$BARE_SSD_CACHE_DIR" ]]; then
   ARGS+=(--ssd-cache-dir "$BARE_SSD_CACHE_DIR" --ssd-cache-gb "$BARE_SSD_CACHE_GB")
 fi
 
+if [[ -n "${BARE_CORS_ORIGIN:-}" ]]; then
+  ARGS+=(--cors-origin "$BARE_CORS_ORIGIN")
+fi
+
 echo "Starting Inkling-2-Mini on BARE ($BARE_HOST:$BARE_PORT)..."
 nohup "$BARE_BIN" "${ARGS[@]}" >>"$LOG_FILE" 2>&1 &
 PID=$!

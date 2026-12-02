@@ -1,6 +1,14 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/bare-wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/bare-wordmark.svg">
+    <img src="assets/bare-wordmark.svg" alt="BARE" width="220">
+  </picture>
+</p>
+
 # Inkling-2-Mini on a Single NVIDIA DGX Spark (BARE v0.4 + DFlash2)
 
-Zero-Python, zero-Docker, **100% lossless** single-node recipe for serving **[thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)** (26B looped MoE, 3.4B active) with **[incoai/Inkling-2-Mini-DFlash2](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2)** speculative decoding on **1× NVIDIA DGX Spark (GB10 `sm_121a`)**, powered by **[BARE](https://github.com/thefullctx/bare-engine)** (a single ~11 MB static Rust + CUDA binary).
+Zero-Python, zero-Docker, **100% lossless** single-node recipe for serving **[thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)** (26B looped MoE, 3.4B active) with **[incoai/Inkling-2-Mini-DFlash2](https://huggingface.co/incoai/Inkling-2-Mini-DFlash2)** speculative decoding on **1× NVIDIA DGX Spark (GB10 `sm_121a`)**, powered by **[BARE](https://github.com/thefullctx/bare-engine)** (a single ~11 MB Rust + CUDA binary).
 
 ![BARE v0.4 Benchmark Card](benchmarks/bare-v0.4-benchmark.png)
 
@@ -22,7 +30,7 @@ Zero-Python, zero-Docker, **100% lossless** single-node recipe for serving **[th
 
 | Metric (1× DGX Spark / GB10) | Stock SGLang + DSpark | Tuned SGLang + DFlash2 (`fa4`) | **BARE v0.4 (`DFlash2 + FP8`)** |
 | :--- | :---: | :---: | :---: |
-| **Runtime Stack** | Docker + Python + PyTorch | Docker + Python + PyTorch | **Single 11 MB static Rust/CUDA binary** |
+| **Runtime Stack** | Docker + Python + PyTorch | Docker + Python + PyTorch | **Single 11 MB Rust/CUDA binary** |
 | **Cold Boot to `/health` 200** | ~3–5 min | ~3–5 min | **2.22 s** |
 | **Unified Memory Used (`c=1`)** | 62.7 GiB | 66.8 GiB | **~23 GiB (~99 GiB free)** |
 | **Single-Stream Decode (`temp=0`)** | 45.2 tok/s | 61.8 tok/s | **79.0** *(prose)* · **90.8–128.9** *(code)* · **140.3** *(copy)* |
@@ -37,9 +45,11 @@ Zero-Python, zero-Docker, **100% lossless** single-node recipe for serving **[th
 ## Quick Start
 
 ```bash
+export PATH="$HOME/.local/bin:$PATH"
+curl -fsSL https://raw.githubusercontent.com/thefullctx/bare-engine/master/install.sh | bash
 git clone https://github.com/thefullctx/inkling-2-mini-bare-dgx-spark.git
 cd inkling-2-mini-bare-dgx-spark
-cp .env.example .env   # edit BARE_BIN if 'bare' is not on PATH
+cp .env.example .env   # set BARE_API_KEY before exposing the server on a LAN
 ./start.sh
 ```
 
@@ -88,6 +98,7 @@ Point `base_url` at `http://<spark-ip>:8080/v1` with model `thinkingmachines/Ink
 | `BARE_MODEL` | `thinkingmachines/Inkling-2-Mini` | Hugging Face repo ID or local snapshot path |
 | `BARE_HOST` / `BARE_PORT` | `0.0.0.0` / `8080` | Bind address and port |
 | `BARE_API_KEY` | empty | Optional bearer / `x-api-key` secret |
+| `BARE_CORS_ORIGIN` | empty | Optional allowed browser origin |
 | `BARE_DRAFTER` | `dflash2` | `dflash2` (recommended), `dspark`, local drafter path, or empty for plain decode |
 | `BARE_DRAFT_STEPS` | `auto` | Adaptive draft length (`auto`) or fixed `1..7` |
 | `BARE_FP8_DENSE` | `1` | `1` enables E4M3 FP8 trunk + LM head; `0` keeps pure BF16 |
@@ -97,4 +108,4 @@ Point `base_url` at `http://<spark-ip>:8080/v1` with model `thinkingmachines/Ink
 | `BARE_SSD_CACHE_GB` | `32` | Disk budget in GiB for `.bssd` prefix cache files |
 
 ## License
-Apache-2.0 — see [LICENSE](LICENSE).
+This recipe is licensed under Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Model weights have their own licenses.
